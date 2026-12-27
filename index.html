@@ -10,55 +10,87 @@
 </head>
 <body>
 
-<header class="top">
-  <a class="brand" href="#" id="brandHome">Janta<span>Jugaad</span></a>
-  <label class="search">
-    <span class="sr">Search products</span>
-    <input id="q" type="search" placeholder="Search — chopper, mop, bottle…" autocomplete="off">
-  </label>
-  <button class="cartBtn" id="cartBtn" aria-label="Open cart">Cart <span id="cartCount">0</span></button>
+<header class="a-top">
+  <a class="a-logo" href="#" id="brandHome">Janta<span>Jugaad</span><small>chhoti cheezein</small></a>
+  <div class="a-loc"><small>Deliver to</small><b>India</b></div>
+  <div class="a-search">
+    <select id="searchCat" aria-label="Search in category"></select>
+    <input id="q" type="search" placeholder="Search JantaJugaad" autocomplete="off" aria-label="Search products">
+    <button id="searchGo" class="a-sbtn" aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0f1111" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button>
+  </div>
+  <button class="a-cart" id="cartBtn" aria-label="Open cart">
+    <svg class="a-cicon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M3 4h2l2.3 11h11l1.8-8H6.2"/></svg><span class="a-cnum" id="cartCount">0</span><small>Cart</small>
+  </button>
 </header>
 
-<section class="hero">
-  <h1>Chhoti cheezein.</h1>
-  <p class="sub">Small home gadgets that make daily life easy.</p>
-  <ul class="trust">
-    <li>Free delivery above ₹599</li>
-    <li>7-day replacement</li>
-    <li>WhatsApp support</li>
-  </ul>
-</section>
+<nav class="a-nav" id="chips" aria-label="Sections"></nav>
 
-<section class="block">
-  <h2>Shop by problem</h2>
-  <div class="pgrid">
-    <button class="pcard" data-sec="kitchen">Cooking takes too long <span>Kitchen gadgets →</span></button>
-    <button class="pcard" data-sec="cleaning">Cleaning is a chore <span>Cleaning tools →</span></button>
-    <button class="pcard" data-sec="storage">No space anywhere <span>Storage &amp; organisation →</span></button>
-    <button class="pcard" data-max="499">Need a cheap gift <span>Everything under ₹499 →</span></button>
+<header class="a-hero">
+  <div class="a-herowrap">
+    <p class="a-kick">Chhoti cheezein.</p>
+    <h1>Small things that make daily life easy.</h1>
+    <p>Kitchen, cleaning, storage, bathroom — delivered across India.</p>
   </div>
-</section>
+</header>
 
-<nav class="chips" id="chips" aria-label="Sections"></nav>
+<div class="a-page">
+  <section class="a-tiles" id="tiles" aria-label="Shop by category"></section>
 
-<main>
-  <p class="meta" id="meta"></p>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>
-    <p>Nothing matched that search.</p>
-    <button class="ghost" id="clearFilters">Show all products</button>
+  <section class="a-prob">
+    <b>Shop by problem</b>
+    <button class="pcard" data-sec="kitchen">Cooking takes too long</button>
+    <button class="pcard" data-sec="cleaning">Cleaning is a chore</button>
+    <button class="pcard" data-sec="storage">No space anywhere</button>
+    <button class="pcard" data-max="499">Need a cheap gift</button>
+  </section>
+
+  <div id="rows"></div>
+
+  <section class="a-results" id="results">
+    <div class="a-resbar">
+      <h2 id="resultsTitle">All products</h2>
+      <span class="a-count" id="meta"></span>
+      <label class="a-sort">Sort by
+        <select id="sort">
+          <option value="featured">Featured</option>
+          <option value="lo">Price: Low to High</option>
+          <option value="hi">Price: High to Low</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p>No products matched that search.</p>
+      <button class="ghost" id="clearFilters">Show all products</button>
+    </div>
+    <button class="more" id="more" hidden>Show more</button>
+  </section>
+</div>
+
+<footer class="a-foot">
+  <button class="a-backtop" id="toTop">Back to top</button>
+  <div class="a-fmain">
+    <div class="a-fcols">
+      <div>
+        <h4>JantaJugaad Store</h4>
+        <p>Small home gadgets for daily life — kitchen, cleaning, storage and bathroom.</p>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <button data-info="shipping">Shipping &amp; delivery</button>
+        <button data-info="returns">Returns</button>
+        <button data-info="contact">Contact</button>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <button data-sec="kitchen">Kitchen &amp; Cooking</button>
+        <button data-sec="cleaning">Cleaning &amp; Laundry</button>
+        <button data-sec="storage">Storage &amp; Organisation</button>
+        <button data-sec="bathroom">Bathroom</button>
+      </div>
+    </div>
   </div>
-  <button class="more" id="more" hidden>Show more</button>
-</main>
-
-<footer>
-  <div class="flinks">
-    <button data-info="shipping">Shipping &amp; delivery</button>
-    <button data-info="returns">Returns</button>
-    <button data-info="contact">Contact</button>
-  </div>
-  <p class="fine">© 2026 JantaJugaad Store · Udyam registered MSME, India</p>
-  <p class="fine">Prices in INR. Orders are confirmed on WhatsApp before shipping.</p>
+  <div class="a-fbot">© 2026 JantaJugaad Store · Udyam registered MSME, India<br>Prices in INR · Orders confirmed on WhatsApp before shipping.</div>
 </footer>
 
 <dialog id="sheet" class="sheet" aria-label="Product"></dialog>

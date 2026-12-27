@@ -1,10 +1,10 @@
-/* JantaJugaad Store — single page shop (vanilla JS, no build step) */
+/* JantaJugaad Store — Amazon-style single page shop (vanilla JS, no build step) */
 const WA_NUMBER = '420792487976'; // business WhatsApp (+420 792 487 976)
 const LS_CART = 'jantajugaad-cart-v1';
 const DELIVERY_FEE = 79;
 const FREE_OVER = 599;
 
-const S = { products: [], byId: new Map(), sections: [], q: '', sec: 'all', max: null, limit: 48, cart: {} };
+const S = { products: [], byId: new Map(), sections: [], q: '', sec: 'all', max: null, limit: 48, cart: {}, sort: 'featured' };
 
 const $ = (s) => document.querySelector(s);
 const grid = $('#grid'), chips = $('#chips'), sheet = $('#sheet'), cartDlg = $('#cart'), info = $('#info');
@@ -12,6 +12,7 @@ let sheetQty = 1, sheetId = null;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const offPct = (p) => (p.m ? Math.round((1 - p.p / p.m) * 100) : 0);
 
 function loadCart() {
   try { S.cart = JSON.parse(localStorage.getItem(LS_CART) || '{}') || {}; } catch { S.cart = {}; }
@@ -37,7 +38,7 @@ function totals() {
 function renderCount() { $('#cartCount').textContent = String(cartQty()); }
 
 function renderChips() {
-  const items = [{ slug: 'all', name: 'All products' }, ...S.sections];
+  const items = [{ slug: 'all', name: '☰ All' }, ...S.sections];
   chips.innerHTML = items.map((s) =>
     `<button class="chip${S.sec === s.slug && !S.max ? ' on' : ''}" data-chip="${s.slug}">${esc(s.name)}</button>`
   ).join('');
@@ -45,23 +46,35 @@ function renderChips() {
 
 function filtered() {
   const q = S.q.trim().toLowerCase();
-  return S.products.filter((p) => {
+  const list = S.products.filter((p) => {
     if (S.sec !== 'all' && p.s !== S.sec) return false;
     if (S.max && p.p > S.max) return false;
     if (q && !p.t.toLowerCase().includes(q)) return false;
     return true;
   });
+  if (S.sort === 'lo') list.sort((a, b) => a.p - b.p);
+  else if (S.sort === 'hi') list.sort((a, b) => b.p - a.p);
+  return list;
 }
 
 function cardHtml(p) {
+  const off = offPct(p);
   return `<article class="card" data-id="${p.id}">
     <img src="${esc(p.i)}" alt="${esc(p.t)}" loading="lazy">
     <div class="cbody">
       <h3>${esc(p.t)}</h3>
-      <div class="prow"><b>${inr(p.p)}</b>${p.m ? `<s>${inr(p.m)}</s>` : ''}</div>
-      <button class="add" data-add="${p.id}">Add</button>
+      <div class="prow"><b>${inr(p.p)}</b>${p.m ? `<span class="mrp">M.R.P.: <s>${inr(p.m)}</s></span>${off > 0 ? `<span class="off">(-${off}%)</span>` : ''}` : ''}</div>
+      <button class="add" data-add="${p.id}">Add to cart</button>
     </div>
   </article>`;
+}
+
+function resultsTitle() {
+  const q = S.q.trim();
+  if (q) return `Results for "${q}"`;
+  if (S.max) return `Under ${inr(S.max)}`;
+  if (S.sec !== 'all') return (S.sections.find((s) => s.slug === S.sec) || {}).name || 'Products';
+  return 'All products';
 }
 
 function render() {
@@ -69,8 +82,61 @@ function render() {
   grid.innerHTML = list.slice(0, S.limit).map(cardHtml).join('');
   const shown = Math.min(S.limit, list.length);
   $('#meta').textContent = list.length ? `${shown} of ${list.length} products` : '';
+  $('#resultsTitle').textContent = resultsTitle();
   $('#more').hidden = list.length <= S.limit;
   $('#empty').hidden = list.length > 0;
+}
+
+function buildTiles() {
+  const defs = [
+    { sec: 'kitchen', label: 'Kitchen & Cooking' },
+    { sec: 'cleaning', label: 'Cleaning & Laundry' },
+    { sec: 'storage', label: 'Storage & Organisation' },
+    { max: 499, label: 'Under ₹499' }
+  ];
+  $('#tiles').innerHTML = defs.map((d) => {
+    const p = S.products.find((x) => (d.sec ? x.s === d.sec : x.p <= d.max));
+    const attr = d.sec ? `data-sec="${d.sec}"` : `data-max="${d.max}"`;
+    return `<button class="a-tile" ${attr}>
+      <h3>${esc(d.label)}</h3>
+      ${p ? `<img src="${esc(p.i)}" alt="" loading="lazy">` : ''}
+      <span>Shop now</span>
+    </button>`;
+  }).join('');
+}
+
+function buildRows() {
+  const secs = ['kitchen', 'cleaning', 'storage', 'bathroom'];
+  $('#rows').innerHTML = secs.map((sec) => {
+    const secName = (S.sections.find((s) => s.slug === sec) || {}).name || sec;
+    const items = S.products.filter((p) => p.s === sec).slice(0, 16);
+    return `<section class="a-row">
+      <div class="a-rowhead"><h2>${esc(secName)}</h2>
+        <button class="a-seeall" data-sec="${sec}">See all →</button></div>
+      <div class="a-rwrap">
+        <button class="a-arrow a-left" data-scroll="-1" aria-label="Scroll left">‹</button>
+        <div class="a-rowscroll">${items.map(cardHtml).join('')}</div>
+        <button class="a-arrow a-right" data-scroll="1" aria-label="Scroll right">›</button>
+      </div>
+    </section>`;
+  }).join('');
+}
+
+function fillSearchCat() {
+  const sel = $('#searchCat');
+  sel.innerHTML = '<option value="all">All</option>' +
+    S.sections.map((s) => `<option value="${s.slug}">${esc(s.name)}</option>`).join('');
+  sel.value = S.sec;
+}
+
+function applyFilter(sec, max) {
+  S.sec = sec || 'all';
+  S.max = max || null;
+  const sel = $('#searchCat');
+  if (sel) sel.value = S.sec;
+  resetAndRender();
+  renderChips();
+  $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function openSheet(id) {
@@ -78,12 +144,13 @@ function openSheet(id) {
   if (!p) return;
   sheetId = Number(id); sheetQty = 1;
   const imgs = (p.im && p.im.length ? p.im : [p.i]).join('|');
+  const off = offPct(p);
   sheet.innerHTML = `
     <button class="closeX" data-close aria-label="Close">×</button>
     <div class="sheetImgs">${imgs.split('|').map((src) => `<img src="${esc(src)}" alt="">`).join('')}</div>
     <h2>${esc(p.t)}</h2>
-    <div class="prow"><b>${inr(p.p)}</b>${p.m ? `<s>${inr(p.m)}</s>` : ''}</div>
-    <p class="dl">Free delivery above ${inr(FREE_OVER)} · ${inr(DELIVERY_FEE)} below</p>
+    <div class="prow"><b>${inr(p.p)}</b>${p.m ? `<span class="mrp">M.R.P.: <s>${inr(p.m)}</s></span>${off > 0 ? `<span class="off">(-${off}%)</span>` : ''}` : ''}</div>
+    <p class="dl">FREE delivery above ${inr(FREE_OVER)} · ${inr(DELIVERY_FEE)} below</p>
     <div class="qty">
       <button data-sq="-1" aria-label="Less">−</button><span id="sq">1</span><button data-sq="1" aria-label="More">+</button>
     </div>
@@ -192,37 +259,50 @@ function init() {
     // drop cart entries that no longer exist
     for (const id of Object.keys(S.cart)) if (!S.byId.has(Number(id))) delete S.cart[id];
     saveCart();
-    renderChips(); renderCount(); render();
-  }).catch((e) => {
+    fillSearchCat(); renderChips(); renderCount(); buildTiles(); buildRows(); render();
+  }).catch(() => {
     grid.innerHTML = '<p style="padding:20px">Could not load products. Check your connection and reload.</p>';
   });
 
   $('#q').addEventListener('input', (e) => { S.q = e.target.value; resetAndRender(); });
+  $('#searchCat').addEventListener('change', (e) => applyFilter(e.target.value, null));
+  $('#searchGo').addEventListener('click', () => $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('#sort').addEventListener('change', (e) => { S.sort = e.target.value; resetAndRender(); });
 
   chips.addEventListener('click', (e) => {
     const b = e.target.closest('[data-chip]');
     if (!b) return;
-    S.sec = b.dataset.chip; S.max = null; resetAndRender(); renderChips();
+    applyFilter(b.dataset.chip, null);
   });
 
-  document.querySelectorAll('.pcard').forEach((b) => b.addEventListener('click', () => {
-    S.sec = b.dataset.sec || 'all';
-    S.max = b.dataset.max ? Number(b.dataset.max) : null;
-    resetAndRender(); renderChips();
-    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }));
-
-  grid.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-sec],[data-max]');
+    if (f) {
+      applyFilter(f.dataset.sec || 'all', f.dataset.max ? Number(f.dataset.max) : null);
+      return;
+    }
+    const ar = e.target.closest('[data-scroll]');
+    if (ar) {
+      const box = ar.closest('.a-rwrap').querySelector('.a-rowscroll');
+      box.scrollBy({ left: Number(ar.dataset.scroll) * 420, behavior: 'smooth' });
+      return;
+    }
     const add = e.target.closest('[data-add]');
-    if (add) { addToCart(add.dataset.add); add.textContent = 'Added ✓'; setTimeout(() => { add.textContent = 'Add'; }, 900); return; }
+    if (add) {
+      addToCart(add.dataset.add);
+      add.textContent = 'Added ✓';
+      setTimeout(() => { add.textContent = 'Add to cart'; }, 900);
+      return;
+    }
     const card = e.target.closest('.card');
     if (card) openSheet(card.dataset.id);
   });
 
   $('#more').addEventListener('click', () => { S.limit += 48; render(); });
-  $('#clearFilters').addEventListener('click', () => { S.q = ''; S.sec = 'all'; S.max = null; $('#q').value = ''; resetAndRender(); renderChips(); });
-  $('#brandHome').addEventListener('click', (e) => { e.preventDefault(); S.q = ''; S.sec = 'all'; S.max = null; $('#q').value = ''; resetAndRender(); renderChips(); });
+  $('#clearFilters').addEventListener('click', () => { S.q = ''; $('#q').value = ''; applyFilter('all', null); });
+  $('#brandHome').addEventListener('click', (e) => { e.preventDefault(); S.q = ''; $('#q').value = ''; applyFilter('all', null); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#cartBtn').addEventListener('click', () => { openCart(); });
+  $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   sheet.addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) { sheet.close(); return; }
