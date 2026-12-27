@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JantaJugaad — chhoti cheezein</title>
+<meta name="description" content="Small home gadgets for daily life — kitchen, cleaning, storage, bathroom. Delivered across India. Free delivery above ₹599.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#" id="brandHome">Janta<span>Jugaad</span></a>
+  <label class="search">
+    <span class="sr">Search products</span>
+    <input id="q" type="search" placeholder="Search — chopper, mop, bottle…" autocomplete="off">
+  </label>
+  <button class="cartBtn" id="cartBtn" aria-label="Open cart">Cart <span id="cartCount">0</span></button>
+</header>
+
+<section class="hero">
+  <h1>Chhoti cheezein.</h1>
+  <p class="sub">Small home gadgets that make daily life easy.</p>
+  <ul class="trust">
+    <li>Free delivery above ₹599</li>
+    <li>7-day replacement</li>
+    <li>WhatsApp support</li>
+  </ul>
+</section>
+
+<section class="block">
+  <h2>Shop by problem</h2>
+  <div class="pgrid">
+    <button class="pcard" data-sec="kitchen">Cooking takes too long <span>Kitchen gadgets →</span></button>
+    <button class="pcard" data-sec="cleaning">Cleaning is a chore <span>Cleaning tools →</span></button>
+    <button class="pcard" data-sec="storage">No space anywhere <span>Storage &amp; organisation →</span></button>
+    <button class="pcard" data-max="499">Need a cheap gift <span>Everything under ₹499 →</span></button>
+  </div>
+</section>
+
+<nav class="chips" id="chips" aria-label="Sections"></nav>
+
+<main>
+  <p class="meta" id="meta"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p>Nothing matched that search.</p>
+    <button class="ghost" id="clearFilters">Show all products</button>
+  </div>
+  <button class="more" id="more" hidden>Show more</button>
+</main>
+
+<footer>
+  <div class="flinks">
+    <button data-info="shipping">Shipping &amp; delivery</button>
+    <button data-info="returns">Returns</button>
+    <button data-info="contact">Contact</button>
+  </div>
+  <p class="fine">© 2026 JantaJugaad Store · Udyam registered MSME, India</p>
+  <p class="fine">Prices in INR. Orders are confirmed on WhatsApp before shipping.</p>
+</footer>
+
+<dialog id="sheet" class="sheet" aria-label="Product"></dialog>
+<dialog id="cart" class="drawer" aria-label="Cart"></dialog>
+<dialog id="info" class="sheet info" aria-label="Information"></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
