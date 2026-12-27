@@ -234,7 +234,15 @@ const INFO = {
     <p>7-day replacement. If your item arrives damaged or is not what you ordered, send us a photo on WhatsApp within 7 days of delivery and we will replace it.</p>`,
   contact: `<h2>Contact</h2>
     <p>WhatsApp: <a href="https://wa.me/${WA_NUMBER}" target="_blank" rel="noopener">+420 792 487 976</a></p>
-    <p>Message us for any question about an order or a product.</p>`
+    <p>Message us for any question about an order or a product.</p>`,
+  privacy: `<h2>Privacy policy</h2>
+    <p>We only ask for what an order needs: your name, your WhatsApp number and your delivery address. We use them to confirm and deliver your order, nothing else.</p>
+    <p>We share delivery details with our courier and supplier only. We do not sell your data and we store no card or bank details — payments are arranged on WhatsApp.</p>
+    <p>Your cart stays in your own browser. Questions or deletion requests: WhatsApp +420 792 487 976.</p>`,
+  terms: `<h2>Terms of sale</h2>
+    <p>Prices are in INR and include all taxes. Delivery is ${inr(DELIVERY_FEE)} under ${inr(FREE_OVER)}, free above ${inr(FREE_OVER)}.</p>
+    <p>We confirm every order on WhatsApp — stock, delivery time and payment — before shipping. If an item is out of stock we cancel it and refund in full.</p>
+    <p>7-day replacement for damaged or wrong items. Delivery time depends on your PIN code.</p>`
 };
 
 function openInfo(kind) {
